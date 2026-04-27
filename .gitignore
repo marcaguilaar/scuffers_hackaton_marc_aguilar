@@ -1,0 +1,47 @@
+# deps
+node_modules/
+.pnp
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.python-version
+*.egg-info/
+
+# env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# build
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# prisma
+apps/web/prisma/migrations/dev.db*
+
+# ide
+.vscode/
+.idea/
+.DS_Store
+
+# logs
+*.log
+npm-debug.log*
+
+# misc
+coverage/
+.turbo/
+.vercel

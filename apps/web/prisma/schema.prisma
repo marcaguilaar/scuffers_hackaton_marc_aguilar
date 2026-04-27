@@ -1,0 +1,267 @@
+// =============================================================
+// Scuffers Hackathon Kit — schema Prisma
+// HITL nativo en Incidencia y Resena.
+// =============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------
+// CLIENTES
+// ------------------------------------------------------------
+model Cliente {
+  id           String   @id @default(cuid())
+  nombre       String
+  email        String   @unique
+  telefono     String?
+  ciudad       String?
+  esVip        Boolean  @default(false)
+  totalGastado Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  pedidos     Pedido[]
+  incidencias Incidencia[]
+
+  @@index([esVip])
+}
+
+// ------------------------------------------------------------
+// PEDIDOS + ITEMS
+// ------------------------------------------------------------
+enum EstadoPedido {
+  PENDIENTE
+  PAGADO
+  ENVIADO
+  ENTREGADO
+  DEVUELTO
+  CANCELADO
+}
+
+model Pedido {
+  id           String       @id @default(cuid())
+  numero       String       @unique // ej. SCF-00042
+  clienteId    String
+  cliente      Cliente      @relation(fields: [clienteId], references: [id])
+  estado       EstadoPedido @default(PAGADO)
+  total        Decimal      @db.Decimal(10, 2)
+  moneda       String       @default("EUR")
+  trackingUrl  String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  items       PedidoItem[]
+  incidencias Incidencia[]
+
+  @@index([clienteId])
+  @@index([estado])
+}
+
+model PedidoItem {
+  id        String  @id @default(cuid())
+  pedidoId  String
+  pedido    Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  productoSku String
+  productoNombre String
+  talla     String? // S, M, L, 38, 40…
+  cantidad  Int     @default(1)
+  precio    Decimal @db.Decimal(10, 2)
+
+  @@index([pedidoId])
+  @@index([productoSku])
+}
+
+// ------------------------------------------------------------
+// INCIDENCIAS (HITL nativo)
+// ------------------------------------------------------------
+enum CanalIncidencia {
+  EMAIL
+  INSTAGRAM_DM
+  WHATSAPP
+  CHAT_WEB
+  OTRO
+}
+
+enum CategoriaIncidencia {
+  TALLA
+  ENVIO
+  DEVOLUCION
+  CALIDAD
+  PAGO
+  OTRO
+}
+
+enum SeveridadIncidencia {
+  BAJA
+  MEDIA
+  ALTA
+  CRITICA
+}
+
+enum EstadoIncidencia {
+  NUEVA
+  TRIAGE_AUTO
+  PENDIENTE_APROBACION
+  RESPONDIDA
+  ESCALADA
+  RESUELTA
+  CERRADA
+}
+
+model Incidencia {
+  id          String              @id @default(cuid())
+  canal       CanalIncidencia     @default(EMAIL)
+  categoria   CategoriaIncidencia @default(OTRO)
+  severidad   SeveridadIncidencia @default(MEDIA)
+  estado      EstadoIncidencia    @default(NUEVA)
+
+  clienteId   String?
+  cliente     Cliente?            @relation(fields: [clienteId], references: [id])
+  pedidoId    String?
+  pedido      Pedido?             @relation(fields: [pedidoId], references: [id])
+
+  mensaje           String  @db.Text          // entrada cruda
+  resumen           String? @db.Text          // resumen autogenerado
+
+  // ---- HITL ----
+  draftSugerido        String?  @db.Text       // qué propone el agente
+  respuestaHumana      String?  @db.Text       // qué escribe (o aprueba) el humano
+  requiereAprobacion   Boolean  @default(false)
+  aprobadoPor          String?
+  aprobadoAt           DateTime?
+  motivoAprobacion     String?  @db.Text
+
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([estado])
+  @@index([severidad])
+  @@index([requiereAprobacion])
+  @@index([categoria, createdAt])
+}
+
+// ------------------------------------------------------------
+// INFLUENCERS
+// ------------------------------------------------------------
+enum PlataformaInfluencer {
+  INSTAGRAM
+  TIKTOK
+  YOUTUBE
+}
+
+model Influencer {
+  id              String               @id @default(cuid())
+  handle          String               @unique
+  nombre          String
+  plataforma      PlataformaInfluencer @default(INSTAGRAM)
+  seguidores      Int
+  engagementRate  Float                // 0–1
+  vertical        String?              // streetwear, lifestyle, music…
+  ciudad          String?
+  ultimoCpm       Decimal?             @db.Decimal(10, 2)
+  ventasAtribuidas Decimal             @default(0) @db.Decimal(10, 2)
+  notas           String?              @db.Text
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([plataforma])
+  @@index([engagementRate])
+}
+
+// ------------------------------------------------------------
+// RESEÑAS (HITL nativo)
+// ------------------------------------------------------------
+enum FuenteResena {
+  INSTAGRAM
+  GOOGLE
+  TRUSTPILOT
+  WEB
+  OTRO
+}
+
+enum EstadoResena {
+  NUEVA
+  DRAFT_GENERADO
+  PENDIENTE_APROBACION
+  PUBLICADA
+  IGNORADA
+}
+
+model Resena {
+  id            String       @id @default(cuid())
+  fuente        FuenteResena @default(INSTAGRAM)
+  autor         String
+  estrellas     Int?         // 1–5, null para Instagram
+  texto         String       @db.Text
+  productoSku   String?
+  estado        EstadoResena @default(NUEVA)
+
+  // ---- HITL ----
+  draftSugerido      String?  @db.Text
+  respuestaHumana    String?  @db.Text
+  requiereAprobacion Boolean  @default(true) // por defecto sí
+  aprobadoPor        String?
+  aprobadoAt         DateTime?
+
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([estado])
+  @@index([fuente, createdAt])
+}
+
+// ------------------------------------------------------------
+// SNAPSHOT KPIs
+// ------------------------------------------------------------
+// Un row por día (puede haber múltiples si quieres particionar).
+model KpiSnapshot {
+  id              String   @id @default(cuid())
+  fecha           DateTime @db.Date
+  pedidosTotal    Int
+  pedidosVip      Int      @default(0)
+  ingresos        Decimal  @db.Decimal(12, 2)
+  ticketMedio     Decimal  @db.Decimal(10, 2)
+  incidenciasNuevas Int    @default(0)
+  incidenciasPendientesHitl Int @default(0)
+  resenasNegativas Int     @default(0)
+  nps             Float?
+  createdAt       DateTime @default(now())
+
+  @@unique([fecha])
+}
+
+// ------------------------------------------------------------
+// CHECKPOINT HITL del grafo LangGraph
+// ------------------------------------------------------------
+// Persiste estado del grafo cuando un tool pide aprobación humana,
+// para poder reanudar tras la decisión.
+enum EstadoCheckpoint {
+  PAUSADO
+  REANUDADO
+  CANCELADO
+  EXPIRADO
+}
+
+model HitlCheckpoint {
+  id           String           @id @default(cuid())
+  threadId     String           @unique
+  estado       EstadoCheckpoint @default(PAUSADO)
+  toolName     String           // qué tool pidió aprobación
+  payload      Json             // estado del grafo serializado
+  motivo       String?          @db.Text
+  decidoBy     String?
+  decisionAt   DateTime?
+  decisionData Json?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([estado])
+}
