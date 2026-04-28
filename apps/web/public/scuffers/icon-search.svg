@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+  <title>Search</title>
+  <g stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd" fill="none" stroke-width="2.5" stroke="none">
+    <g stroke="currentColor" transform="translate(-1335.000000, -30.000000)">
+      <g transform="translate(1336.000000, 31.000000)">
+        <circle r="12" cy="12" cx="12"></circle>
+        <line id="Path" y2="20.475" x2="20.475" y1="27" x1="27"></line>
+      </g>
+    </g>
+  </g>
+</svg>

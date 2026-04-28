@@ -44,10 +44,10 @@ export default async function ResenasPage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Comunidad</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Reseñas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Drafts generados por el tool <code className="rounded bg-muted px-1 text-xs">responder_resena</code>.
+        <p className="scf-eyebrow">Comunidad</p>
+        <h1 className="scf-display mt-2 text-4xl md:text-5xl">Reseñas</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          Drafts generados por el tool <code className="border border-border bg-muted px-1 text-xs">responder_resena</code>.
           Todos requieren aprobación antes de publicar.
         </p>
       </div>

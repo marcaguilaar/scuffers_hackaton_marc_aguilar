@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Moon, Sun, Sparkles, LayoutGrid } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useBrand } from "./theme-provider";
 import { cn } from "@/lib/utils";
 
@@ -10,37 +10,35 @@ export function ThemeToggle() {
   const [brand, setBrand] = useBrand();
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex items-center rounded-md border border-border bg-card p-1 text-xs">
+    <div className="flex items-center gap-3">
+      <div className="flex items-center border border-border text-[10px] font-medium uppercase tracking-eyebrow">
         <button
-          onClick={() => setBrand("neod")}
+          onClick={() => setBrand("scuffers")}
           className={cn(
-            "flex items-center gap-1.5 rounded px-2 py-1 transition",
-            brand === "neod" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            "px-3 py-1.5 transition-colors duration-scf ease-scf",
+            brand === "scuffers" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
           )}
-          aria-label="Theme NEOD"
+          aria-label="Theme Scuffers"
         >
-          <Sparkles className="h-3 w-3" />
-          NEOD
+          Scuffers
         </button>
         <button
           onClick={() => setBrand("saas")}
           className={cn(
-            "flex items-center gap-1.5 rounded px-2 py-1 transition",
+            "border-l border-border px-3 py-1.5 transition-colors duration-scf ease-scf",
             brand === "saas" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
           )}
           aria-label="Theme SaaS"
         >
-          <LayoutGrid className="h-3 w-3" />
           SaaS
         </button>
       </div>
       <button
         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        className="rounded-md border border-border bg-card p-2 text-muted-foreground transition hover:text-foreground"
-        aria-label="Conmutar dark/light"
+        className="border border-border bg-background p-2 text-muted-foreground transition-colors duration-scf ease-scf hover:text-foreground"
+        aria-label="Toggle dark/light"
       >
-        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
       </button>
     </div>
   );

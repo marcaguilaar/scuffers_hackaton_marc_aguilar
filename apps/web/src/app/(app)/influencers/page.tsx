@@ -70,10 +70,10 @@ export default function InfluencersPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Marketing</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Ranking de influencers</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Llama a <code className="rounded bg-muted px-1 text-xs">priorizar_influencer</code> con tu
+        <p className="scf-eyebrow">Marketing</p>
+        <h1 className="scf-display mt-2 text-4xl md:text-5xl">Ranking de influencers</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          Llama a <code className="border border-border bg-muted px-1 text-xs">priorizar_influencer</code> con tu
           presupuesto y vertical. Score combina engagement + ventas atribuidas + CPM.
         </p>
       </div>

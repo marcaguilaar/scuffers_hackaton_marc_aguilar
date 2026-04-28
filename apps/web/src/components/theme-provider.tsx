@@ -5,26 +5,27 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 /**
  * Provider con dos ejes:
- * - dark/light (NextThemes, atributo `class`)
- * - neod/saas (custom, atributo `data-theme` en <html>)
+ * - dark/light (NextThemes, atributo `class`).
+ * - scuffers/saas (custom, atributo `data-theme` en <html>).
+ * Scuffers es light por defecto (canvas editorial blanco).
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <NextThemesProvider attribute="class" defaultTheme="light" enableSystem={false}>
       {children}
     </NextThemesProvider>
   );
 }
 
-export type Brand = "neod" | "saas";
+export type Brand = "scuffers" | "saas";
 
 const BRAND_KEY = "scuffers.brand";
 
 export function useBrand(): [Brand, (b: Brand) => void] {
-  const [brand, setBrandState] = React.useState<Brand>("neod");
+  const [brand, setBrandState] = React.useState<Brand>("scuffers");
 
   React.useEffect(() => {
-    const stored = (localStorage.getItem(BRAND_KEY) as Brand | null) ?? "neod";
+    const stored = (localStorage.getItem(BRAND_KEY) as Brand | null) ?? "scuffers";
     setBrandState(stored);
     document.documentElement.setAttribute("data-theme", stored);
   }, []);

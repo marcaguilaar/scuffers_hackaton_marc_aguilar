@@ -107,9 +107,9 @@ export default function VoiceClient() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Voz</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Push-to-talk</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="scf-eyebrow">Voz</p>
+        <h1 className="scf-display mt-2 text-4xl md:text-5xl">Push-to-talk</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Mantén pulsado para grabar. Pipeline: Deepgram (STT) → agente → ElevenLabs (TTS).
         </p>
       </div>

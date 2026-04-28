@@ -40,23 +40,23 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Operaciones</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Resumen de hoy. Datos en vivo desde Postgres.</p>
+        <p className="scf-eyebrow">Operaciones</p>
+        <h1 className="scf-display mt-2 text-4xl md:text-5xl">Dashboard</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Resumen de hoy. Datos en vivo desde Postgres.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-[2px] md:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => {
           const Icon = c.icon;
           return (
             <Card key={c.label}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm text-muted-foreground">{c.label}</CardTitle>
-                <Icon className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="scf-eyebrow">{c.label}</CardTitle>
+                <Icon className="h-3.5 w-3.5 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-semibold tracking-tight">{c.value}</div>
-                <p className="mt-1 text-xs text-muted-foreground">{c.sub}</p>
+                <div className="font-display text-3xl font-semibold">{c.value}</div>
+                <p className="mt-1 text-[11px] uppercase tracking-eyebrow text-muted-foreground">{c.sub}</p>
               </CardContent>
             </Card>
           );

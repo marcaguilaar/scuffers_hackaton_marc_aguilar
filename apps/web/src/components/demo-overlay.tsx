@@ -64,7 +64,7 @@ export function DemoOverlay() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-lg transition hover:border-primary/40 hover:text-foreground"
+        className="fixed bottom-4 right-4 z-50 flex h-10 w-10 items-center justify-center border border-foreground bg-background text-foreground transition-colors duration-scf ease-scf hover:bg-foreground hover:text-background"
         title="Abrir demo overlay (` o ⌘⇧D)"
       >
         <Activity className="h-4 w-4" />
@@ -73,7 +73,7 @@ export function DemoOverlay() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-card shadow-2xl animate-fade-in">
+    <div className="fixed bottom-4 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] border border-border bg-card shadow-overlay animate-fade-in">
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-primary" />
@@ -89,7 +89,7 @@ export function DemoOverlay() {
         {(Object.keys(totalsByStage) as MetricStage[]).map((s) => {
           const t = totalsByStage[s];
           return (
-            <div key={s} className="rounded-md bg-secondary/50 p-2">
+            <div key={s} className=" bg-secondary/50 p-2">
               <div className={cn("text-[10px] font-medium uppercase tracking-wider", STAGE_COLOR[s])}>
                 {s}
               </div>

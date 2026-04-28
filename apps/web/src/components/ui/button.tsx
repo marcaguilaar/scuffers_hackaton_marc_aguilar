@@ -3,21 +3,37 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/**
+ * Botones Scuffers: planos, 1px solid border, UPPERCASE, sin radius.
+ * - default: ink fill, white text.
+ * - ghost: transparent, ink text con borde ink.
+ * - outline: idéntico a ghost (alias).
+ * - destructive: rojo error sobre blanco.
+ *
+ * Hover invierte: default → ghost; ghost → default.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium uppercase tracking-upper transition-colors duration-scf ease-scf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        outline: "border border-border bg-background hover:bg-accent hover:text-accent-foreground",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        default:
+          "border border-foreground bg-foreground text-background hover:bg-background hover:text-foreground",
+        ghost:
+          "border border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background",
+        outline:
+          "border border-border bg-transparent text-foreground hover:bg-secondary",
+        secondary:
+          "border border-transparent bg-secondary text-secondary-foreground hover:bg-muted",
+        destructive:
+          "border border-destructive bg-destructive text-destructive-foreground hover:bg-background hover:text-destructive",
+        link:
+          "border-0 bg-transparent text-foreground underline-offset-4 hover:underline px-0",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-10 px-6",
+        default: "h-10 px-5 text-xs",
+        sm: "h-8 px-3.5 text-[11px]",
+        lg: "h-12 px-7 text-sm",
         icon: "h-9 w-9",
       },
     },

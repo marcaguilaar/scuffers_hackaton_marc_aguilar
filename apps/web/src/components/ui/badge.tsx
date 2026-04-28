@@ -1,17 +1,23 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/* Badges Scuffers: planos, sin pill, UPPERCASE letterspaced.
+   Patrón "NEW IN" del DS: solo texto, sin fondo, ink color. */
+
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
+  "inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-eyebrow",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary/15 text-primary",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "text-foreground",
-        warning: "border-transparent bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
-        destructive: "border-transparent bg-destructive/10 text-destructive",
-        success: "border-transparent bg-success/10 text-success",
+        default: "border border-foreground bg-transparent text-foreground",
+        new: "border-0 bg-transparent text-foreground", // NEW IN style — letras sueltas
+        solid: "border border-transparent bg-foreground text-background",
+        secondary: "border border-transparent bg-secondary text-secondary-foreground",
+        outline: "border border-border bg-transparent text-foreground",
+        warning: "border border-scf-mustard bg-transparent text-scf-mustard",
+        destructive: "border border-destructive bg-transparent text-destructive",
+        success: "border border-success bg-transparent text-success",
+        accent: "border border-accent bg-transparent text-accent",
       },
     },
     defaultVariants: { variant: "default" },

@@ -19,6 +19,11 @@ export interface HealthCardProps {
   endpoint: string;
 }
 
+/**
+ * Health card — flat, hairline border, sin radius, sin shadow.
+ * El color del borde izquierdo (3px) indica el estado, manteniendo el
+ * resto de la card monocromática editorial.
+ */
 export function HealthCard({ title, subtitle, endpoint }: HealthCardProps) {
   const [result, setResult] = React.useState<HealthResult>({ status: "loading" });
 
@@ -51,31 +56,36 @@ export function HealthCard({ title, subtitle, endpoint }: HealthCardProps) {
     <button
       onClick={check}
       className={cn(
-        "group relative flex flex-col gap-2 rounded-lg border bg-card p-5 text-left transition",
-        "hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5",
-        result.status === "ok" && "border-success/40",
-        result.status === "fail" && "border-destructive/40",
-        result.status === "warn" && "border-yellow-500/40",
-        result.status === "loading" && "border-border"
+        "group relative flex flex-col gap-2 border border-border bg-card p-5 text-left transition-colors duration-scf ease-scf hover:bg-muted/40",
+        // Borde izquierdo coloreado por estado — 3px solid
+        "border-l-[3px]",
+        result.status === "ok" && "border-l-success",
+        result.status === "fail" && "border-l-destructive",
+        result.status === "warn" && "border-l-scf-mustard",
+        result.status === "loading" && "border-l-border"
       )}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <StatusIcon status={result.status} />
-          <span className="font-medium tracking-tight">{title}</span>
+          <span className="font-display text-sm font-semibold uppercase tracking-upper">
+            {title}
+          </span>
         </div>
         {typeof result.latencyMs === "number" && (
-          <span className="font-mono text-xs text-muted-foreground">{formatMs(result.latencyMs)}</span>
+          <span className="font-mono text-[10px] uppercase tracking-eyebrow text-muted-foreground">
+            {formatMs(result.latencyMs)}
+          </span>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">{subtitle}</p>
+      <p className="text-[11px] uppercase tracking-eyebrow text-muted-foreground">{subtitle}</p>
       {result.message && (
         <p
           className={cn(
-            "truncate font-mono text-xs",
+            "truncate font-mono text-[11px]",
             result.status === "ok" && "text-success",
             result.status === "fail" && "text-destructive",
-            result.status === "warn" && "text-yellow-600 dark:text-yellow-400",
+            result.status === "warn" && "text-scf-mustard",
             result.status === "loading" && "text-muted-foreground"
           )}
           title={result.message}
@@ -88,14 +98,14 @@ export function HealthCard({ title, subtitle, endpoint }: HealthCardProps) {
 }
 
 function StatusIcon({ status }: { status: HealthStatus }) {
-  const cls = "h-4 w-4 shrink-0";
+  const cls = "h-3.5 w-3.5 shrink-0";
   switch (status) {
     case "ok":
       return <CheckCircle2 className={cn(cls, "text-success")} />;
     case "fail":
       return <XCircle className={cn(cls, "text-destructive")} />;
     case "warn":
-      return <AlertCircle className={cn(cls, "text-yellow-500")} />;
+      return <AlertCircle className={cn(cls, "text-scf-mustard")} />;
     case "loading":
       return <Loader2 className={cn(cls, "animate-spin text-muted-foreground")} />;
   }

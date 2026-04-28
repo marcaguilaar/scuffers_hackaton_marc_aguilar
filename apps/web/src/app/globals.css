@@ -3,39 +3,92 @@
 @tailwind utilities;
 
 /* ============================================================
-   Dual theme: NEOD (default) + SaaS neutro
-   Toggle con [data-theme="saas"] en <html>.
-   Cada theme define light/dark via class="dark".
+   SCUFFERS — Design Tokens
+   Everyday Urban Aesthetics
+   Editorial, B&W canvas, drop-specific accents.
    ============================================================ */
 
 @layer base {
-  /* ------- NEOD theme (default) ------- */
-  :root {
-    --background: 0 0% 6%;
-    --foreground: 0 0% 96%;
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 96%;
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 73 100% 62%;        /* lima #D4FF3E */
-    --primary-foreground: 0 0% 8%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 73 100% 62%;
-    --accent-foreground: 0 0% 8%;
-    --destructive: 0 75% 55%;
-    --destructive-foreground: 0 0% 98%;
-    --success: 142 70% 45%;
-    --success-foreground: 0 0% 98%;
-    --border: 0 0% 18%;
-    --input: 0 0% 14%;
-    --ring: 73 100% 62%;
-    --radius: 0.375rem;
+  :root,
+  [data-theme="scuffers"] {
+    /* Core */
+    --scf-black: 0 0% 4%;
+    --scf-white: 0 0% 100%;
+    --scf-paper: 40 22% 97%;
+    --scf-ink: 0 0% 7%;
+
+    /* Neutral scale */
+    --scf-neutral-50:  60 9% 97%;
+    --scf-neutral-100: 60 6% 93%;
+    --scf-neutral-200: 60 5% 88%;
+    --scf-neutral-300: 60 4% 78%;
+    --scf-neutral-400: 60 2% 60%;
+    --scf-neutral-500: 60 2% 43%;
+    --scf-neutral-600: 60 3% 28%;
+    --scf-neutral-700: 60 4% 17%;
+
+    /* Drop accents (HSL approximations of the official hexes) */
+    --scf-burgundy:   349 56% 28%;   /* #6E1F2A */
+    --scf-navy:       224 41% 18%;   /* #1B2440 */
+    --scf-butter:     46 71% 70%;    /* #E8D27A */
+    --scf-pink:       348 64% 78%;   /* #E8A6B8 */
+    --scf-pink-hot:   341 60% 64%;   /* #D86C8B */
+    --scf-dark-green: 152 24% 16%;   /* #20342A */
+    --scf-olive:      62 25% 29%;    /* #5A5C36 */
+    --scf-camel:      32 35% 53%;    /* #B08A5B */
+    --scf-orange:     16 67% 50%;    /* #D85A2B */
+    --scf-mustard:    42 53% 53%;    /* #C7A04A */
+    --scf-ecru:       42 50% 85%;    /* #E9DFC9 */
+    --scf-chocolate:  21 43% 16%;    /* #3A2618 */
+
+    /* Map to shadcn-style semantic tokens */
+    --background: var(--scf-white);
+    --foreground: var(--scf-ink);
+    --card: var(--scf-white);
+    --card-foreground: var(--scf-ink);
+    --popover: var(--scf-white);
+    --popover-foreground: var(--scf-ink);
+    --primary: var(--scf-ink);
+    --primary-foreground: var(--scf-white);
+    --secondary: var(--scf-neutral-50);
+    --secondary-foreground: var(--scf-ink);
+    --muted: var(--scf-neutral-50);
+    --muted-foreground: var(--scf-neutral-500);
+    --accent: var(--scf-burgundy);            /* default drop accent */
+    --accent-foreground: var(--scf-white);
+    --destructive: 357 69% 41%;               /* #B3261E */
+    --destructive-foreground: 0 0% 100%;
+    --success: 122 46% 34%;                   /* #2E7D32 */
+    --success-foreground: 0 0% 100%;
+    --border: var(--scf-neutral-200);
+    --input: var(--scf-neutral-200);
+    --ring: var(--scf-ink);
+    --radius: 0px;                            /* AGGRESSIVELY FLAT */
   }
 
-  /* ------- SaaS neutro ------- */
+  /* Dark Scuffers = the only sustained dark surface in the system: footer.
+     Aplica el mismo patrón a toda la UI cuando el modo dark está activo. */
+  [data-theme="scuffers"].dark {
+    --background: var(--scf-black);
+    --foreground: var(--scf-white);
+    --card: 0 0% 7%;
+    --card-foreground: var(--scf-white);
+    --popover: 0 0% 7%;
+    --popover-foreground: var(--scf-white);
+    --primary: var(--scf-white);
+    --primary-foreground: var(--scf-black);
+    --secondary: 0 0% 12%;
+    --secondary-foreground: var(--scf-white);
+    --muted: 0 0% 12%;
+    --muted-foreground: var(--scf-neutral-400);
+    --accent: var(--scf-burgundy);
+    --accent-foreground: var(--scf-white);
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: var(--scf-white);
+  }
+
+  /* SaaS theme se mantiene como alternativa neutra */
   [data-theme="saas"] {
     --background: 0 0% 100%;
     --foreground: 224 14% 14%;
@@ -58,6 +111,7 @@
     --border: 220 14% 90%;
     --input: 220 14% 90%;
     --ring: 224 70% 50%;
+    --radius: 0.5rem;
   }
 
   [data-theme="saas"].dark {
@@ -80,21 +134,56 @@
     --ring: 224 70% 60%;
   }
 
-  * { @apply border-border; }
+  * {
+    @apply border-border;
+  }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    font-feature-settings: "kern" 1, "ss01" 1;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* ============================================================
+   Tipografía Scuffers
+   - Display (Oswald): UPPERCASE, condensed, headings/eyebrows.
+   - Body (Inter): neutral, 13–15px, generous leading.
+   ============================================================ */
+@layer components {
+  .scf-display {
+    font-family: var(--font-display, "Oswald"), "Archivo Narrow", "Helvetica Neue Condensed", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+  .scf-eyebrow {
+    font-family: var(--font-body, "Inter"), system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: hsl(var(--muted-foreground));
+  }
+  .scf-meta {
+    font-family: var(--font-body, "Inter"), system-ui, sans-serif;
+    font-size: 12px;
+    color: hsl(var(--muted-foreground));
+  }
+  .scf-rule {
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .scf-price {
+    font-family: var(--font-body, "Inter"), system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
   }
 }
 
 @layer utilities {
-  .display-xl {
-    font-family: var(--font-geist-sans);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  .text-glow-lima {
-    text-shadow: 0 0 32px rgba(212, 255, 62, 0.4);
+  .ink-underline {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 }
