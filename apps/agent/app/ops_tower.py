@@ -84,6 +84,9 @@ class ActionsResponse(BaseModel):
     meta: dict[str, Any]
 
 
+SHIPPING_SUMMARY_KEY = "_batch_shipping_summary"
+
+
 # ──────────────────────────────────────────────────────────────────
 # 1 · Signal Engine — 8 funciones determinísticas
 # ──────────────────────────────────────────────────────────────────
@@ -871,6 +874,104 @@ def precompute_drafts(actions: list[Action]) -> list[Action]:
     return actions
 
 
+def _attach_batch_shipping_summary(actions: list[Action], shipping_meta: dict[str, Any]) -> list[Action]:
+    """Persiste un snapshot del shipping batch dentro de evidence para poder
+    reconstruir KPIs aunque el proceso del agent se reinicie."""
+    if not actions or not shipping_meta.get("enabled"):
+        return actions
+
+    summary = {
+        "enabled": True,
+        "relevant_orders_queried": int(shipping_meta.get("relevant_orders_queried") or 0),
+        "orders_enriched": int(shipping_meta.get("orders_enriched") or 0),
+        "high_delay_risk": int(shipping_meta.get("high_delay_risk") or 0),
+        "hard_state": int(shipping_meta.get("hard_state") or 0),
+        "manual_review": int(shipping_meta.get("manual_review") or 0),
+        "shipping_in_risk": int(shipping_meta.get("shipping_in_risk") or 0),
+    }
+
+    for action in actions:
+        evidence = action.evidence if isinstance(action.evidence, dict) else {}
+        evidence[SHIPPING_SUMMARY_KEY] = summary
+        action.evidence = evidence
+    return actions
+
+
+def _get_latest_batch_ref(conn) -> dict[str, Any] | None:
+    """Devuelve el último batch real de recompute.
+
+    Ignora propuestas del copiloto (`copilot-proposal`) si existe al menos un
+    batch generado por `/ops/recompute`.
+    """
+    last = conn.execute(text(
+        'SELECT "computeBatchId", "trafficMultiplier" FROM "Action" '
+        'WHERE "computeBatchId" LIKE \'batch_%\' '
+        'ORDER BY "createdAt" DESC LIMIT 1'
+    )).mappings().first()
+    if last:
+        return last
+    return conn.execute(text(
+        'SELECT "computeBatchId", "trafficMultiplier" FROM "Action" '
+        'ORDER BY "createdAt" DESC LIMIT 1'
+    )).mappings().first()
+
+
+def _decode_evidence(raw: Any) -> dict[str, Any]:
+    if isinstance(raw, dict):
+        return raw
+    if not raw:
+        return {}
+    return json.loads(raw)
+
+
+def _snapshot_shipping_from_latest_batch() -> dict[str, int] | None:
+    """Reconstruye KPIs de shipping desde DB cuando la cache en memoria está vacía."""
+    with engine().connect() as conn:
+        last = _get_latest_batch_ref(conn)
+        if not last:
+            return None
+        rows = conn.execute(text(
+            'SELECT evidence FROM "Action" WHERE "computeBatchId" = :b'
+        ), {"b": last["computeBatchId"]}).mappings().all()
+
+    summary: dict[str, Any] | None = None
+    derived_enriched = 0
+    derived_in_risk = 0
+
+    for row in rows:
+        evidence = _decode_evidence(row["evidence"])
+        if not summary:
+            maybe = evidence.get(SHIPPING_SUMMARY_KEY)
+            if isinstance(maybe, dict):
+                summary = maybe
+
+        has_shipping = (
+            "shipping_status" in evidence
+            or "delay_risk" in evidence
+            or "requires_manual_review" in evidence
+        )
+        if has_shipping:
+            derived_enriched += 1
+            if (
+                (evidence.get("delay_risk") or 0) >= 0.6
+                or evidence.get("shipping_status") in {"lost", "exception", "returned_to_sender"}
+                or evidence.get("requires_manual_review")
+            ):
+                derived_in_risk += 1
+
+    if summary:
+        return {
+            "shipping_enriched": int(summary.get("orders_enriched") or summary.get("relevant_orders_queried") or 0),
+            "shipping_in_risk": int(summary.get("shipping_in_risk") or 0),
+        }
+    if derived_enriched:
+        return {
+            "shipping_enriched": derived_enriched,
+            "shipping_in_risk": derived_in_risk,
+        }
+    return None
+
+
 # ──────────────────────────────────────────────────────────────────
 # 4 · Persistencia + Recompute
 # ──────────────────────────────────────────────────────────────────
@@ -950,6 +1051,7 @@ def recompute(traffic_multiplier: float = 1.0, with_drafts: bool = True,
     actions, llm_meta = rank_with_llm(candidates, traffic_multiplier)
     if with_drafts:
         actions = precompute_drafts(actions)
+    actions = _attach_batch_shipping_summary(actions, shipping_meta)
 
     # Marca los batches anteriores como superseded
     with engine().begin() as conn:
@@ -984,10 +1086,7 @@ def recompute(traffic_multiplier: float = 1.0, with_drafts: bool = True,
 def get_latest_actions() -> ActionsResponse | None:
     """Devuelve el último batch persistido, sin recomputar."""
     with engine().connect() as conn:
-        last = conn.execute(text(
-            'SELECT "computeBatchId", "trafficMultiplier" FROM "Action" '
-            'ORDER BY "createdAt" DESC LIMIT 1'
-        )).mappings().first()
+        last = _get_latest_batch_ref(conn)
         if not last:
             return None
         rows = conn.execute(text(
@@ -1007,16 +1106,24 @@ def get_latest_actions() -> ActionsResponse | None:
         owner=r["owner"],
         automation_possible=bool(r["automationPossible"]),
         vertical=r["vertical"],
-        evidence=r["evidence"] if isinstance(r["evidence"], dict) else json.loads(r["evidence"] or "{}"),
+        evidence=_decode_evidence(r["evidence"]),
         draft_channel=r["draftChannel"],
         draft_subject=r["draftSubject"],
         draft_body=r["draftBody"],
     ) for r in rows]
+
+    shipping_meta = None
+    for action in actions:
+        maybe = action.evidence.get(SHIPPING_SUMMARY_KEY) if isinstance(action.evidence, dict) else None
+        if isinstance(maybe, dict):
+            shipping_meta = maybe
+            break
+
     return ActionsResponse(
         compute_batch_id=last["computeBatchId"],
         traffic_multiplier=float(last["trafficMultiplier"]),
         actions=actions,
-        meta={"cached": True, "actions_in_db": len(actions)},
+        meta={"cached": True, "actions_in_db": len(actions), "shipping": shipping_meta},
     )
 
 
@@ -1188,9 +1295,21 @@ def get_kpis() -> dict[str, Any]:
         row = conn.execute(sql).mappings().first()
 
     # Shipping KPIs derivados del cache
-    shipping_in_risk = sum(1 for d in shipping_cache.values()
-                            if (d.get("delay_risk") or 0) >= 0.6
-                            or d.get("shipping_status") in HARD_STATES)
+    shipping_in_risk = sum(
+        1
+        for d in shipping_cache.values()
+        if (d.get("delay_risk") or 0) >= 0.6
+        or d.get("shipping_status") in HARD_STATES
+        or d.get("requires_manual_review")
+    )
+    shipping_enriched = len(shipping_cache)
+
+    if shipping_enriched == 0:
+        snapshot = _snapshot_shipping_from_latest_batch()
+        if snapshot:
+            shipping_enriched = int(snapshot["shipping_enriched"])
+            shipping_in_risk = int(snapshot["shipping_in_risk"])
+
     return {
         "orders_total": int(row["orders_total"] or 0),
         "orders_active": int(row["orders_active"] or 0),
@@ -1199,7 +1318,7 @@ def get_kpis() -> dict[str, Any]:
         "tickets_urgent": int(row["tickets_urgent"] or 0),
         "budget_at_risk_eur": round(float(row["budget_at_risk"] or 0), 2),
         "vips_at_risk": int(row["vips_at_risk"] or 0),
-        "shipping_enriched": len(shipping_cache),
+        "shipping_enriched": shipping_enriched,
         "shipping_in_risk": shipping_in_risk,
     }
 

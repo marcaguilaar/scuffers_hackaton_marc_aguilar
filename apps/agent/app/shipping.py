@@ -159,13 +159,27 @@ def enrich_orders(order_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
 def shipping_kpis(shipping_data: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """KPIs derivados de la cosecha shipping para mostrar en la UI."""
     if not shipping_data:
-        return {"orders_enriched": 0, "high_delay_risk": 0, "hard_state": 0, "manual_review": 0}
+        return {
+            "orders_enriched": 0,
+            "high_delay_risk": 0,
+            "hard_state": 0,
+            "manual_review": 0,
+            "shipping_in_risk": 0,
+        }
     high = sum(1 for d in shipping_data.values() if (d.get("delay_risk") or 0) >= 0.6)
     hard = sum(1 for d in shipping_data.values() if d.get("shipping_status") in HARD_STATES)
     manual = sum(1 for d in shipping_data.values() if d.get("requires_manual_review"))
+    in_risk = sum(
+        1
+        for d in shipping_data.values()
+        if (d.get("delay_risk") or 0) >= 0.6
+        or d.get("shipping_status") in HARD_STATES
+        or d.get("requires_manual_review")
+    )
     return {
         "orders_enriched": len(shipping_data),
         "high_delay_risk": high,
         "hard_state": hard,
         "manual_review": manual,
+        "shipping_in_risk": in_risk,
     }
