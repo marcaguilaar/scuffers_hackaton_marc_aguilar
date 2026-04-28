@@ -14,6 +14,7 @@
     "db:push": "npm run db:push --workspace=apps/web",
     "db:migrate": "npm run db:migrate --workspace=apps/web",
     "db:seed": "npm run db:seed --workspace=apps/web",
+    "db:import": "npm run db:import --workspace=apps/web",
     "db:studio": "npm run db:studio --workspace=apps/web"
   },
   "engines": {

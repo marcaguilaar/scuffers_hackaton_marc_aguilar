@@ -265,3 +265,186 @@ model HitlCheckpoint {
 
   @@index([estado])
 }
+
+// =============================================================
+// SCUFFERS AI OPS CONTROL TOWER
+// Modelos para el reto del hackathon — datasets en inglés que
+// mapean 1:1 con los CSVs.
+// =============================================================
+
+// ------------------------------------------------------------
+// CUSTOMER (customers.csv)
+// ------------------------------------------------------------
+model Customer {
+  id                  String   @id                                 // CUS-2001
+  customerSegment     String                                       // new_customer, repeat_customer, loyal_customer, vip_customer, at_risk_customer
+  customerLifetimeValue Decimal @db.Decimal(10, 2)
+  customerOrdersCount Int
+  customerReturnsCount Int
+  isVip               Boolean  @default(false)
+  preferredCity       String?
+  emailOptIn          Boolean  @default(false)
+
+  orders              Order[]
+  tickets             Ticket[]
+
+  @@index([isVip])
+  @@index([customerSegment])
+}
+
+// ------------------------------------------------------------
+// ORDER + ORDER_ITEM (orders.csv + order_items.csv)
+// ------------------------------------------------------------
+model Order {
+  id              String   @id                              // ORD-10401
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id])
+  createdAt       DateTime
+  orderStatus     String                                    // paid, processing, fulfilled, cancelled, returned
+  orderValue      Decimal  @db.Decimal(10, 2)
+  shippingCity    String?
+  shippingCountry String?
+  shippingMethod  String?                                   // standard, express
+  customerSegment String?                                   // copia para señales rápidas
+  campaignSource  String?                                   // tiktok, instagram, email, organic, ...
+
+  items           OrderItem[]
+  tickets         Ticket[]
+
+  @@index([customerId])
+  @@index([orderStatus])
+  @@index([campaignSource])
+  @@index([shippingCity])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sku          String
+  productName  String
+  category     String?
+  size         String?
+  quantity     Int
+  unitPrice    Decimal @db.Decimal(10, 2)
+
+  @@index([orderId])
+  @@index([sku])
+}
+
+// ------------------------------------------------------------
+// INVENTORY (inventory.csv)
+// ------------------------------------------------------------
+model Inventory {
+  sku                       String    @id               // HOODIE-BLK-M
+  productName               String
+  category                  String?
+  size                      String?
+  unitPrice                 Decimal   @db.Decimal(10, 2)
+  warehouseStock            Int
+  availableUnits            Int
+  reservedUnits             Int
+  incomingUnits             Int       @default(0)
+  incomingEta               DateTime?
+  sellThroughRateLastHour   Float?
+  pageViewsLastHour         Int?
+  conversionRateLastHour    Float?
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([category])
+}
+
+// ------------------------------------------------------------
+// CAMPAIGN (campaigns.csv)
+// ------------------------------------------------------------
+model Campaign {
+  id                String   @id                              // CMP-778
+  campaignSource    String                                    // tiktok, instagram, email, organic
+  status            String                                    // active, monitoring, paused
+  targetSku         String
+  targetCity        String
+  campaignIntensity String                                    // very_high, high, medium, low
+  budgetSpent       Decimal  @db.Decimal(10, 2)
+  trafficGrowth     Float?
+  conversionRate    Float?
+  startedAt         DateTime
+
+  // Estado interno modificable por las acciones HITL
+  pausedByOps       Boolean  @default(false)
+  pausedAt          DateTime?
+  pausedReason      String?  @db.Text
+
+  @@index([status])
+  @@index([targetSku])
+}
+
+// ------------------------------------------------------------
+// TICKET (support_tickets.csv)
+// ------------------------------------------------------------
+model Ticket {
+  id        String   @id                                       // TCK-5501
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id])
+  customerId String?
+  customer  Customer? @relation(fields: [customerId], references: [id])
+  createdAt DateTime
+  channel   String                                             // email, instagram_dm, chat
+  message   String   @db.Text
+  urgency   String                                             // low, medium, high, urgent
+  sentiment String                                             // positive, neutral, negative
+
+  // Estado interno (para los HITL execute)
+  resolvedAt DateTime?
+  resolvedBy String?
+
+  @@index([urgency])
+  @@index([sentiment])
+  @@index([channel])
+}
+
+// ------------------------------------------------------------
+// ACTION (output del Ops Tower — TOP 10 priorizadas)
+// ------------------------------------------------------------
+enum ActionStatus {
+  PENDING
+  EXECUTED
+  DISMISSED
+}
+
+model Action {
+  id                  String       @id @default(cuid())
+  computeBatchId      String                                   // agrupa todas las acciones de un Recompute
+  rank                Int
+  actionType          String                                   // pause_campaign, contact_proactive, escalate_ticket, ...
+  targetId            String                                   // ORD-XXXX, CMP-XXX, CUS-XXXX, TCK-XXXX, SKU
+  targetKind          String                                   // order, campaign, customer, ticket, sku
+  title               String
+  reason              String       @db.Text
+  expectedImpact      String       @db.Text
+  confidence          Float
+  owner               String                                   // marketing, customer-care, operations
+  automationPossible  Boolean      @default(true)
+  vertical            String                                   // campaigns, customers, operations
+
+  // Draft pre-cacheado por Gemini cuando es comms
+  draftChannel        String?                                  // email, instagram_dm
+  draftSubject        String?
+  draftBody           String?      @db.Text
+
+  // Señales que la generaron (para transparencia / "evidence")
+  evidence            Json?
+
+  // Estado HITL
+  status              ActionStatus @default(PENDING)
+  executedAt          DateTime?
+  executedBy          String?
+  dismissedReason     String?      @db.Text
+  trafficMultiplier   Float        @default(1.0)
+
+  createdAt           DateTime     @default(now())
+
+  @@index([status, rank])
+  @@index([computeBatchId])
+  @@index([actionType])
+}
+

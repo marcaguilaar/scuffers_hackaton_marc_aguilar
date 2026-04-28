@@ -13,6 +13,9 @@ langgraph==0.2.50
 langchain-core==0.3.18
 langchain-anthropic==0.2.4
 
+# --- Vertex AI Gemini (motor del Ops Tower)
+google-genai==0.3.0
+
 # --- db
 psycopg2-binary==2.9.10
 sqlalchemy==2.0.36

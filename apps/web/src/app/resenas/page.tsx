@@ -73,11 +73,11 @@ export default async function ResenasPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <CardTitle className="text-base">@{r.autor}</CardTitle>
-                      <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                         <Badge variant="outline">{r.fuente}</Badge>
                         <Stars n={r.estrellas} />
                         <span>{new Date(r.createdAt).toLocaleDateString("es-ES")}</span>
-                      </p>
+                      </div>
                     </div>
                     <Badge variant={r.estado === "DRAFT_GENERADO" ? "warning" : "secondary"}>{r.estado}</Badge>
                   </div>
@@ -102,9 +102,9 @@ export default async function ResenasPage() {
                           Publicar
                         </button>
                         <button
-                          type="button"
+                          type="submit"
                           formAction={ignorarResena.bind(null, r.id)}
-                          className="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm hover:bg-secondary"
+                          className="inline-flex items-center border border-border px-3 py-1.5 text-sm hover:bg-secondary"
                         >
                           Ignorar
                         </button>

@@ -47,6 +47,17 @@ class Settings(BaseSettings):
     # ---- Server ----
     agent_port: int = Field(default=8000, validation_alias="AGENT_PORT")
 
+    # ---- Vertex AI (motor del Ops Tower) ----
+    vertex_api_key: str = Field(default="", validation_alias="VERTEX_API_KEY")
+    vertex_model_reasoner: str = Field(default="gemini-2.5-flash", validation_alias="VERTEX_MODEL_REASONER")
+    vertex_model_drafter: str = Field(default="gemini-2.5-flash", validation_alias="VERTEX_MODEL_DRAFTER")
+
+    # ---- Shipping API (cambio del reto) ----
+    shipping_api_url: str = Field(default="", validation_alias="SHIPPING_API_URL")
+    shipping_candidate_id: str = Field(default="", validation_alias="SHIPPING_CANDIDATE_ID")
+    shipping_concurrency: int = Field(default=5, validation_alias="SHIPPING_CONCURRENCY")
+    shipping_timeout_s: float = Field(default=4.0, validation_alias="SHIPPING_TIMEOUT_S")
+
 
 settings = Settings()
 

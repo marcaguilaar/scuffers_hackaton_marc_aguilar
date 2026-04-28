@@ -28,7 +28,7 @@ export function EmptyState({
         src="/scuffers/logo-swoosh.svg"
         alt=""
         width={42}
-        height={42}
+        height={29}
         className="mb-4 opacity-30 dark:invert"
       />
       <h3 className="scf-display text-2xl">{title}</h3>

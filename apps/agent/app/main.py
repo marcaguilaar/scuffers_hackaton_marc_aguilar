@@ -12,6 +12,8 @@ from fastapi.responses import JSONResponse
 from .routes.health import router as health_router
 from .routes.tools import router as tools_router
 from .routes.chat import router as chat_router
+from .routes.ops import router as ops_router
+from .routes.copilot import router as copilot_router
 
 app = FastAPI(
     title="Scuffers Agent",
@@ -34,6 +36,8 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(tools_router)
 app.include_router(chat_router)
+app.include_router(ops_router)
+app.include_router(copilot_router)
 
 
 @app.exception_handler(RuntimeError)

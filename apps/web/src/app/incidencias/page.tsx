@@ -101,17 +101,17 @@ export default async function IncidenciasPage() {
                         Aprobar y enviar
                       </button>
                       <button
-                        type="button"
+                        type="submit"
                         formAction={rechazarIncidencia.bind(null, inc.id)}
-                        className="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm hover:bg-secondary"
+                        className="inline-flex items-center border border-border px-3 py-1.5 text-sm hover:bg-secondary"
                       >
                         Escalar
                       </button>
                       {!inc.draftSugerido && (
                         <button
-                          type="button"
+                          type="submit"
                           formAction={generarDraft.bind(null, inc.id)}
-                          className="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm hover:bg-secondary"
+                          className="inline-flex items-center border border-border px-3 py-1.5 text-sm hover:bg-secondary"
                         >
                           Generar draft con agente
                         </button>

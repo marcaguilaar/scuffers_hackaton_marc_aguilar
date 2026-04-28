@@ -88,52 +88,6 @@
     --ring: var(--scf-white);
   }
 
-  /* SaaS theme se mantiene como alternativa neutra */
-  [data-theme="saas"] {
-    --background: 0 0% 100%;
-    --foreground: 224 14% 14%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 14% 14%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 14% 14%;
-    --primary: 224 70% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 224 14% 14%;
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 8% 46%;
-    --accent: 220 14% 96%;
-    --accent-foreground: 224 14% 14%;
-    --destructive: 0 75% 55%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 142 70% 40%;
-    --success-foreground: 0 0% 100%;
-    --border: 220 14% 90%;
-    --input: 220 14% 90%;
-    --ring: 224 70% 50%;
-    --radius: 0.5rem;
-  }
-
-  [data-theme="saas"].dark {
-    --background: 224 14% 8%;
-    --foreground: 0 0% 96%;
-    --card: 224 14% 11%;
-    --card-foreground: 0 0% 96%;
-    --popover: 224 14% 11%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 224 70% 60%;
-    --primary-foreground: 224 14% 8%;
-    --secondary: 224 10% 18%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 224 10% 18%;
-    --muted-foreground: 220 8% 60%;
-    --accent: 224 10% 18%;
-    --accent-foreground: 0 0% 96%;
-    --border: 224 10% 22%;
-    --input: 224 10% 22%;
-    --ring: 224 70% 60%;
-  }
-
   * {
     @apply border-border;
   }

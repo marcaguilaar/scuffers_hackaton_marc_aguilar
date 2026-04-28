@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Oswald, Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AppNav } from "@/components/app-nav";
+import { DemoOverlay } from "@/components/demo-overlay";
+import { CopilotDrawer } from "@/components/copilot-drawer";
 import "./globals.css";
 
 const display = Oswald({
@@ -30,8 +33,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-theme="scuffers"
       className={`${display.variable} ${body.variable}`}
     >
-      <body className="font-sans">
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="font-sans bg-background text-foreground">
+        <ThemeProvider>
+          <AppNav />
+          {children}
+          <CopilotDrawer />
+          <DemoOverlay />
+        </ThemeProvider>
       </body>
     </html>
   );
