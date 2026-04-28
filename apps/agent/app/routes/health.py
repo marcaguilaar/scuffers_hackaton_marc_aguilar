@@ -8,38 +8,71 @@ from typing import Any
 import httpx
 from fastapi import APIRouter
 
-from ..settings import settings, has_anthropic
+from ..settings import settings, has_anthropic, has_openai
 from ..db import ping as db_ping
 
 router = APIRouter()
 
 
-async def _check_anthropic() -> dict[str, Any]:
-    """Llamada de 1 token a Haiku para verificar la key."""
+async def _check_llm() -> dict[str, Any]:
+    """Verifica que el agente puede llamar a un LLM. Intenta Anthropic primero;
+    si falla y el fallback OpenAI/OpenRouter está activado, lo prueba.
+    """
     t0 = time.perf_counter()
-    if not has_anthropic():
-        return {"ok": False, "message": "ANTHROPIC_API_KEY vacía", "latencyMs": 0}
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.post(
-                "https://api.anthropic.com/v1/messages",
-                headers={
-                    "x-api-key": settings.anthropic_api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": settings.anthropic_model_fast,
-                    "max_tokens": 1,
-                    "messages": [{"role": "user", "content": "ok"}],
-                },
-            )
-        latency = round((time.perf_counter() - t0) * 1000)
-        if r.status_code != 200:
-            return {"ok": False, "message": f"HTTP {r.status_code}", "latencyMs": latency}
-        return {"ok": True, "message": settings.anthropic_model_fast, "latencyMs": latency}
-    except Exception as e:
-        return {"ok": False, "message": str(e), "latencyMs": round((time.perf_counter() - t0) * 1000)}
+
+    if has_anthropic():
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.post(
+                    "https://api.anthropic.com/v1/messages",
+                    headers={
+                        "x-api-key": settings.anthropic_api_key,
+                        "anthropic-version": "2023-06-01",
+                        "content-type": "application/json",
+                    },
+                    json={
+                        "model": settings.anthropic_model_fast,
+                        "max_tokens": 1,
+                        "messages": [{"role": "user", "content": "ok"}],
+                    },
+                )
+            if r.status_code == 200:
+                return {
+                    "ok": True,
+                    "message": settings.anthropic_model_fast,
+                    "provider": "anthropic",
+                    "latencyMs": round((time.perf_counter() - t0) * 1000),
+                }
+        except Exception:
+            pass  # cae al fallback
+
+    # Fallback OpenAI/OpenRouter
+    if settings.app_openai_fallback_enabled and has_openai():
+        api_key = settings.app_openai_api_key or settings.app_openai_api_key_alt
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.post(
+                    f"{settings.app_openai_base_url}/chat/completions",
+                    headers={"authorization": f"Bearer {api_key}"},
+                    json={
+                        "model": settings.app_openai_model,
+                        "messages": [{"role": "user", "content": "ok"}],
+                        "max_tokens": 1,
+                    },
+                )
+            latency = round((time.perf_counter() - t0) * 1000)
+            if r.status_code == 200:
+                return {
+                    "ok": True,
+                    "message": f"{settings.app_openai_model} (fallback)",
+                    "provider": "openrouter",
+                    "latencyMs": latency,
+                }
+            return {"ok": False, "message": f"fallback HTTP {r.status_code}", "latencyMs": latency}
+        except Exception as e:
+            return {"ok": False, "message": f"fallback: {e}", "latencyMs": round((time.perf_counter() - t0) * 1000)}
+
+    return {"ok": False, "message": "sin Anthropic ni fallback OpenAI activado", "latencyMs": 0}
 
 
 def _check_db() -> dict[str, Any]:
@@ -57,14 +90,17 @@ async def health() -> dict[str, Any]:
 
     El status global es 'ok' solo si ambos están en verde.
     """
-    anthropic = await _check_anthropic()
+    llm = await _check_llm()
     db = _check_db()
-    all_ok = anthropic["ok"] and db["ok"]
+    all_ok = llm["ok"] and db["ok"]
+    msg = "agent up" if all_ok else "agent up · subsistemas con incidencias"
+    if all_ok and llm.get("provider") == "openrouter":
+        msg = f"agent up · LLM via {llm.get('provider')}"
     return {
         "status": "ok" if all_ok else "warn",
-        "message": "agent up" if all_ok else "agent up · subsistemas con incidencias",
+        "message": msg,
         "checks": {
-            "anthropic": anthropic,
+            "llm": llm,
             "db": db,
         },
     }

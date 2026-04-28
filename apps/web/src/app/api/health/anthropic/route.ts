@@ -11,9 +11,18 @@ export async function GET() {
   const t0 = performance.now();
 
   if (!env.ANTHROPIC_API_KEY) {
+    // Si el fallback OpenRouter está activo, no es un fallo real — es intencional.
+    if (env.APP_OPENAI_FALLBACK_ENABLED) {
+      return NextResponse.json({
+        status: "warn",
+        message: "intencionalmente OFF · LLM via OpenRouter",
+        latencyMs: Math.round(performance.now() - t0),
+        detail: { fallbackEnabled: true },
+      });
+    }
     return NextResponse.json({
       status: "fail",
-      message: "ANTHROPIC_API_KEY vacía en .env",
+      message: "ANTHROPIC_API_KEY vacía y sin fallback activado",
       latencyMs: Math.round(performance.now() - t0),
     });
   }
